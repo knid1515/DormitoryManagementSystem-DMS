@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#155eef">
+  <title>ลงทะเบียนห้องเช่า · Flowly Dorm</title>
+  <style>
+    :root{
+      --primary:#155eef;
+      --primary-dark:#0d47c7;
+      --soft:#eef4ff;
+      --ink:#172033;
+      --muted:#667085;
+      --line:#dce3ee;
+      --card:#ffffff;
+      --bg:#f4f7fb;
+      --success:#12805c;
+      --danger:#c9362b;
+      --shadow:0 18px 55px rgba(21,42,82,.12);
+      font-family:"Noto Sans Thai",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at top left,rgba(21,94,239,.12),transparent 34%),
+        linear-gradient(180deg,#f8fbff 0,#f4f7fb 48%,#eef3f9 100%);
+    }
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    .app-shell{width:min(1040px,100%);margin:0 auto;padding:18px 16px 48px}
+    .hero{
+      position:relative;
+      overflow:hidden;
+      background:linear-gradient(135deg,#155eef,#1549b8 66%,#0b337f);
+      color:#fff;
+      border-radius:28px;
+      padding:26px;
+      box-shadow:var(--shadow);
+    }
+    .hero:after{
+      content:"";
+      position:absolute;
+      width:230px;
+      height:230px;
+      border-radius:50%;
+      right:-72px;
+      top:-100px;
+      background:rgba(255,255,255,.12);
+    }
+    .hero-row{display:flex;align-items:center;gap:16px;position:relative;z-index:1}
+    .hero-icon{
+      width:64px;
+      height:64px;
+      border-radius:20px;
+      display:grid;
+      place-items:center;
+      background:rgba(255,255,255,.16);
+      border:1px solid rgba(255,255,255,.24);
+      font-size:34px;
+      flex:0 0 auto;
+    }
+    .hero h1{font-size:clamp(22px,4vw,34px);line-height:1.2;margin:0 0 6px}
+    .hero p{margin:0;color:rgba(255,255,255,.88);font-size:15px}
+    .hero-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;position:relative;z-index:1}
+    .hero-meta span{padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.13);font-size:12px}
+    .status-strip{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:10px;
+      margin:14px 0 0;
+    }
+    .status-strip div{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:13px 15px;
+      box-shadow:0 8px 26px rgba(38,55,88,.06);
+    }
+    .status-strip small{display:block;color:var(--muted);font-size:11px;margin-bottom:4px}
+    .status-strip b{font-size:14px}
+    .form-card{
+      margin-top:16px;
+      background:var(--card);
+      border:1px solid rgba(210,220,235,.9);
+      border-radius:28px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .section{padding:22px 24px;border-bottom:1px solid #edf1f6}
+    .section:last-child{border-bottom:0}
+    .section-title{display:flex;align-items:flex-start;gap:12px;margin-bottom:17px}
+    .section-no{
+      width:36px;height:36px;border-radius:13px;display:grid;place-items:center;
+      background:var(--soft);color:var(--primary);font-weight:900;flex:0 0 auto;
+    }
+    .section-title h2{font-size:18px;margin:0 0 2px}
+    .section-title p{font-size:12px;color:var(--muted);margin:0}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .field{display:flex;flex-direction:column;gap:7px;min-width:0}
+    .field.full{grid-column:1/-1}
+    .field label,.label{font-size:12px;font-weight:800;color:#344054}
+    .req{color:var(--danger)}
+    input,select,textarea{
+      width:100%;
+      border:1px solid #ccd6e4;
+      border-radius:14px;
+      padding:12px 13px;
+      background:#fff;
+      color:var(--ink);
+      outline:none;
+      transition:border-color .18s,box-shadow .18s;
+    }
+    input:focus,select:focus,textarea:focus{border-color:#79a3ff;box-shadow:0 0 0 4px rgba(21,94,239,.10)}
+    textarea{resize:vertical;min-height:92px}
+    .room-note{font-size:12px;color:var(--muted);margin-top:9px}
+    .existing-data-panel{
+      display:none;
+      margin-top:12px;
+      padding:14px;
+      border-radius:17px;
+      border:1px solid #d7e2f0;
+      background:#f8fbff;
+    }
+    .existing-data-panel.show{display:block}
+    .existing-data-panel.found{border-color:#b9d0ff;background:#f2f7ff}
+    .existing-data-panel.empty{border-color:#cbe8dc;background:#f2fbf7}
+    .existing-data-panel.loading{display:block;padding:14px;text-align:left;color:var(--muted)}
+    .existing-data-head{display:flex;align-items:flex-start;gap:10px}
+    .existing-data-icon{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:#e8f0ff;font-size:20px;flex:0 0 auto}
+    .existing-data-head b{display:block;font-size:14px;margin-bottom:2px}
+    .existing-data-head small{display:block;color:var(--muted);font-size:11px;line-height:1.5}
+    .existing-verify-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px}
+    .existing-verify-row input{min-height:46px}
+    .existing-mode-badge{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:7px 10px;border-radius:999px;background:#e8f8f1;color:#0f6d4d;font-size:11px;font-weight:900}
+    .photo-box{
+      display:grid;
+      grid-template-columns:150px 1fr;
+      gap:14px;
+      border:1px dashed #b7c6dd;
+      background:#f9fbff;
+      border-radius:18px;
+      padding:13px;
+    }
+    .photo-preview{
+      aspect-ratio:4/3;
+      width:100%;
+      border-radius:14px;
+      overflow:hidden;
+      background:#eaf0f8;
+      display:grid;
+      place-items:center;
+      color:#8291a8;
+      font-size:36px;
+    }
+    .photo-preview.profile{aspect-ratio:1/1}
+    .photo-preview img{width:100%;height:100%;object-fit:cover;display:block}
+    .photo-actions{display:flex;flex-direction:column;justify-content:center;gap:8px}
+    .upload-btn{
+      display:inline-flex;align-items:center;justify-content:center;gap:8px;
+      min-height:44px;border-radius:13px;padding:10px 13px;border:1px solid #b9c9e1;
+      background:#fff;color:#25405f;font-weight:800;font-size:13px;cursor:pointer;
+    }
+    .upload-btn input{display:none}
+    .photo-actions small{color:var(--muted);font-size:11px;line-height:1.5}
+    .vehicle-choice{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
+    .vehicle-toggle{
+      display:flex;align-items:center;gap:12px;border:1px solid #d4ddeb;border-radius:17px;
+      padding:14px;background:#fff;cursor:pointer;min-height:62px;
+    }
+    .vehicle-toggle input{width:20px;height:20px;accent-color:var(--primary);flex:0 0 auto}
+    .vehicle-toggle .vicon{font-size:28px;line-height:1}
+    .vehicle-toggle b{display:block;font-size:14px}
+    .vehicle-toggle small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+    .vehicle-panel{display:none;margin-top:12px;padding:15px;border-radius:18px;background:#f8faff;border:1px solid #e1e8f2}
+    .vehicle-panel.show{display:block}
+    .consent{
+      display:flex;align-items:flex-start;gap:10px;padding:14px;border-radius:16px;background:#f8fafc;border:1px solid #e4e9f1;
+    }
+    .consent input{width:20px;height:20px;margin-top:1px;accent-color:var(--primary);flex:0 0 auto}
+    .consent span{font-size:12px;line-height:1.6;color:#475467}
+    .privacy-note{display:flex;gap:9px;margin-top:12px;color:#667085;font-size:11px;line-height:1.55}
+    .actions{display:flex;gap:10px;justify-content:flex-end;padding:20px 24px;background:#fbfcfe}
+    .btn{
+      min-height:46px;border:0;border-radius:14px;padding:11px 18px;font-weight:900;
+      background:var(--primary);color:#fff;box-shadow:0 8px 20px rgba(21,94,239,.22);
+    }
+    .btn:hover{background:var(--primary-dark)}
+    .btn.light{background:#fff;color:#344054;border:1px solid #d5deea;box-shadow:none}
+    .btn:disabled{opacity:.55;cursor:not-allowed}
+    .loading{padding:34px;text-align:center;color:var(--muted)}
+    .spinner{width:34px;height:34px;margin:0 auto 10px;border-radius:50%;border:4px solid #dbe7ff;border-top-color:var(--primary);animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .success-screen{text-align:center;padding:46px 24px}
+    .success-icon{width:76px;height:76px;border-radius:26px;background:#e8f8f1;color:var(--success);display:grid;place-items:center;font-size:42px;margin:0 auto 16px}
+    .success-screen h2{margin:0 0 8px;font-size:25px}
+    .success-screen p{margin:0 auto;color:var(--muted);max-width:560px;line-height:1.7}
+    .ref-box{width:min(420px,100%);margin:20px auto;padding:15px;border-radius:18px;background:#f4f7fb;border:1px solid #dfe6ef}
+    .ref-box small{display:block;color:var(--muted);font-size:11px}
+    .ref-box b{display:block;font-size:20px;margin-top:3px;letter-spacing:.4px}
+    .toast-stack{position:fixed;right:16px;top:16px;z-index:9999;width:min(390px,calc(100vw - 32px));display:grid;gap:10px;pointer-events:none}
+    .toast{
+      pointer-events:auto;position:relative;overflow:hidden;background:#fff;border:1px solid #dfe6ef;border-radius:16px;
+      box-shadow:0 18px 48px rgba(23,32,51,.18);padding:13px 42px 16px 14px;animation:toastIn .28s ease both;
+    }
+    .toast.error{border-color:#fac7c4}.toast.success{border-color:#bfe8d8}
+    .toast b{display:block;font-size:13px}.toast span{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.45}
+    .toast button{position:absolute;right:8px;top:8px;width:28px;height:28px;border:0;background:transparent;border-radius:8px;color:#667085;font-size:18px}
+    .toast-bar{position:absolute;left:0;bottom:0;height:4px;background:var(--primary);animation:toastBar 4.2s linear both}
+    .toast.error .toast-bar{background:var(--danger)}.toast.success .toast-bar{background:var(--success)}
+    @keyframes toastIn{from{opacity:0;transform:translateX(28px) scale(.96)}to{opacity:1;transform:none}}
+    @keyframes toastBar{from{width:100%}to{width:0}}
+    html.github-registration-host,html.github-registration-host body{height:100%;min-height:100%;background:#f4f7fb}
+    .github-registration-shell{position:fixed;inset:0;width:100%;height:100dvh;background:#f4f7fb;z-index:10000}
+    .github-registration-frame{display:block;width:100%;height:100%;border:0;background:#f4f7fb}
+    .github-webapp-setup{padding:34px 26px;text-align:center;max-width:720px;margin:0 auto}
+    .github-setup-icon{width:72px;height:72px;border-radius:24px;display:grid;place-items:center;margin:0 auto 16px;background:var(--soft);font-size:36px}
+    .github-webapp-setup h2{margin:0 0 8px;font-size:24px}
+    .github-webapp-setup p{margin:0 auto 20px;max-width:600px;color:var(--muted);line-height:1.7}
+    .github-webapp-setup label{display:block;text-align:left;font-size:12px;font-weight:800;margin:0 auto 7px;max-width:620px}
+    .github-webapp-setup input{display:block;width:100%;max-width:620px;margin:0 auto;border:1px solid #ccd6e4;border-radius:14px;padding:13px 14px;background:#fff;color:var(--ink);outline:none}
+    .github-webapp-setup input:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(21,94,239,.1)}
+    .github-setup-actions{display:flex;justify-content:center;margin-top:14px}
+    .github-webapp-setup small{display:block;margin:15px auto 0;max-width:620px;color:var(--muted);line-height:1.6}
+    @media(max-width:760px){
+      .app-shell{padding:10px 10px 36px}
+      .hero{border-radius:22px;padding:20px}
+      .hero-icon{width:54px;height:54px;border-radius:17px;font-size:29px}
+      .status-strip{grid-template-columns:1fr}
+      .form-card{border-radius:22px}
+      .section{padding:18px 15px}
+      .grid,.grid.three{grid-template-columns:1fr}
+      .field.full{grid-column:auto}
+      .photo-box{grid-template-columns:112px 1fr}
+      .vehicle-choice{grid-template-columns:1fr}
+      .existing-verify-row{grid-template-columns:1fr}
+      .actions{padding:16px;position:sticky;bottom:0;z-index:20;border-top:1px solid #e7ebf1}
+      .actions .btn{flex:1}
+      .toast-stack{top:auto;bottom:14px}
+    }
+    @media(max-width:460px){
+      .photo-box{grid-template-columns:1fr}
+      .photo-preview{max-height:210px}
+      .photo-preview.profile{width:150px;margin:auto}
+    }
+  </style>
+</head>
+<body>
+  <div id="toastStack" class="toast-stack"></div>
+  <main class="app-shell">
+    <section class="hero">
+      <div class="hero-row">
+        <div class="hero-icon">🏠</div>
+        <div>
+          <h1>ลงทะเบียนห้องเช่า</h1>
+          <p id="dormTitle">Flowly Dorm · ระบบลงทะเบียนผู้เช่าออนไลน์</p>
+        </div>
+      </div>
+      <div class="hero-meta">
+        <span>เลือกอาคารและห้องได้ทุกห้อง</span>
+        <span>แนบรูปผู้สมัครได้</span>
+        <span>รองรับรถจักรยานยนต์และรถยนต์</span>
+      </div>
+    </section>
+
+    <div id="statusStrip" class="status-strip" style="display:none"></div>
+
+    <section id="registrationCard" class="form-card">
+      <div class="loading">
+        <div class="spinner"></div>
+        กำลังโหลดข้อมูลอาคารและห้อง...
+      </div>
+    </section>
+  </main>
+
+  <script>
+    var CONFIG = null;
+    var AVAILABLE_ROOMS = [];
+    var IMAGE_DATA = {
+      profile:'',
+      motorcycle:'',
+      car:''
+    };
+    var IMAGE_EXISTING = {
+      profile:false,
+      motorcycle:false,
+      car:false
+    };
+    var IMAGE_REMOVED = {
+      profile:false,
+      motorcycle:false,
+      car:false
+    };
+    var EDIT_STATE = {
+      source:'',
+      id:'',
+      verifyPhone:'',
+      loaded:false
+    };
+    var ROOM_STATE_TOKEN = 0;
+
+    var FLOWLY_GITHUB_WEB_APP_URL = 'https://script.google.com/macros/s/DEPLOYMENT_ID/exec';
+    var FLOWLY_GITHUB_WEB_APP_STORAGE_KEY = 'flowlyDormWebAppUrl';
+
+    document.addEventListener('DOMContentLoaded',function(){
+      if(isGoogleAppsScriptRuntime()){
+        loadRegistrationConfig();
+        return;
+      }
+      startGitHubRegistrationHost();
+    });
+
+    function isGoogleAppsScriptRuntime(){
+      return !!(window.google && google.script && google.script.run);
+    }
+
+    function normalizeFlowlyWebAppUrl(value){
+      var url = String(value || '').trim();
+      if(!url || url.indexOf('DEPLOYMENT_ID') >= 0){ return ''; }
+      url = url.replace(/[?#].*$/,'');
+      if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/i.test(url)){
+        return '';
+      }
+      return url;
+    }
+
+    function githubQueryValue(name){
+      try{
+        return new URLSearchParams(window.location.search || '').get(name) || '';
+      }catch(err){
+        return '';
+      }
+    }
+
+    function storedFlowlyWebAppUrl(){
+      try{
+        return normalizeFlowlyWebAppUrl(window.localStorage.getItem(FLOWLY_GITHUB_WEB_APP_STORAGE_KEY) || '');
+      }catch(err){
+        return '';
+      }
+    }
+
+    function saveFlowlyWebAppUrl(url){
+      try{
+        window.localStorage.setItem(FLOWLY_GITHUB_WEB_APP_STORAGE_KEY,url);
+      }catch(err){
+        /* ใช้งานต่อได้แม้ Browser ปิด localStorage */
+      }
+    }
+
+    function discoverFlowlyWebAppUrlFromIndex(){
+      if(window.location.protocol === 'file:'){
+        return Promise.resolve('');
+      }
+      return fetch('./index.html',{cache:'no-store'})
+        .then(function(response){
+          if(!response.ok){ return ''; }
+          return response.text();
+        })
+        .then(function(text){
+          var matches = String(text || '').match(/https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/g) || [];
+          var i;
+          for(i=0;i<matches.length;i++){
+            var url = normalizeFlowlyWebAppUrl(matches[i]);
+            if(url){ return url; }
+          }
+          return '';
+        })
+        .catch(function(){ return ''; });
+    }
+
+    function resolveFlowlyWebAppUrlForGitHub(){
+      var queryUrl = normalizeFlowlyWebAppUrl(githubQueryValue('webapp') || githubQueryValue('appUrl'));
+      if(queryUrl){
+        saveFlowlyWebAppUrl(queryUrl);
+        return Promise.resolve(queryUrl);
+      }
+
+      var configuredUrl = normalizeFlowlyWebAppUrl(FLOWLY_GITHUB_WEB_APP_URL);
+      if(configuredUrl){
+        saveFlowlyWebAppUrl(configuredUrl);
+        return Promise.resolve(configuredUrl);
+      }
+
+      var storedUrl = storedFlowlyWebAppUrl();
+      if(storedUrl){ return Promise.resolve(storedUrl); }
+
+      return discoverFlowlyWebAppUrlFromIndex().then(function(url){
+        if(url){ saveFlowlyWebAppUrl(url); }
+        return url;
+      });
+    }
+
+    function githubRegistrationUrl(baseUrl){
+      var separator = baseUrl.indexOf('?') >= 0 ? '&' : '?';
+      return baseUrl + separator + 'app=registration&embed=github';
+    }
+
+    function startGitHubRegistrationHost(){
+      document.documentElement.classList.add('github-registration-host');
+      var card = document.getElementById('registrationCard');
+      if(card){
+        card.innerHTML = '<div class="loading"><div class="spinner"></div>กำลังเชื่อมต่อระบบลงทะเบียน...</div>';
+      }
+
+      resolveFlowlyWebAppUrlForGitHub().then(function(url){
+        if(url){
+          renderGitHubRegistrationFrame(url);
+          return;
+        }
+        renderGitHubWebAppSetup();
+      });
+    }
+
+    function renderGitHubRegistrationFrame(baseUrl){
+      var target = githubRegistrationUrl(baseUrl);
+      document.body.innerHTML = '' +
+        '<div class="github-registration-shell">' +
+          '<iframe id="flowlyRegistrationFrame" class="github-registration-frame" ' +
+            'src="' + esc(target) + '" ' +
+            'title="Flowly Dorm Registration" ' +
+            'allow="camera *; clipboard-read *; clipboard-write *" ' +
+            'referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
+        '</div>';
+    }
+
+    function renderGitHubWebAppSetup(){
+      var card = document.getElementById('registrationCard');
+      var strip = document.getElementById('statusStrip');
+      if(strip){ strip.style.display = 'none'; }
+      if(!card){ return; }
+      card.innerHTML = '' +
+        '<div class="github-webapp-setup">' +
+          '<div class="github-setup-icon">🔗</div>' +
+          '<h2>เชื่อมต่อ Flowly Dorm Web App</h2>' +
+          '<p>หน้า GitHub ต้องทราบ URL Web App ของ Google Apps Script เพียงครั้งแรก จากนั้น Browser จะจำค่าไว้ให้</p>' +
+          '<label for="githubWebAppUrl">Google Apps Script Web App URL</label>' +
+          '<input id="githubWebAppUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec">' +
+          '<div class="github-setup-actions">' +
+            '<button type="button" class="btn" onclick="connectGitHubRegistration()">เชื่อมต่อและเปิดลงทะเบียน</button>' +
+          '</div>' +
+          '<small>แนะนำให้ใส่ Web App URL ไว้ใน index.html ของ GitHub ด้วย ระบบจะตรวจพบอัตโนมัติในครั้งถัดไป</small>' +
+        '</div>';
+    }
+
+    function connectGitHubRegistration(){
+      var input = document.getElementById('githubWebAppUrl');
+      var url = normalizeFlowlyWebAppUrl(input ? input.value : '');
+      if(!url){
+        toast('กรุณากรอก Google Apps Script Web App URL ที่ลงท้ายด้วย /exec','error');
+        return;
+      }
+      saveFlowlyWebAppUrl(url);
+      renderGitHubRegistrationFrame(url);
+    }
+
+    function esc(value){
+      return String(value === null || value === undefined ? '' : value)
+        .replace(/&/g,'&amp;')
+        .replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;')
+        .replace(/'/g,'&#39;');
+    }
+
+    function toast(message,type,title){
+      var stack = document.getElementById('toastStack');
+      if(!stack){ return; }
+      var item = document.createElement('div');
+      item.className = 'toast ' + (type || 'info');
+      item.innerHTML = '<button type="button" aria-label="ปิด">×</button><b>' + esc(title || (type === 'error' ? 'ไม่สำเร็จ' : type === 'success' ? 'สำเร็จ' : 'แจ้งเตือน')) + '</b><span>' + esc(message || '') + '</span><i class="toast-bar"></i>';
+      var close = function(){
+        if(!item.parentNode){ return; }
+        item.style.opacity = '0';
+        item.style.transform = 'translateX(20px)';
+        window.setTimeout(function(){ if(item.parentNode){ item.parentNode.removeChild(item); } },180);
+      };
+      item.querySelector('button').addEventListener('click',close);
+      stack.appendChild(item);
+      window.setTimeout(close,4300);
+    }
+
+    function serverError(err){
+      setSubmitting(false);
+      toast(err && err.message ? err.message : String(err || 'เกิดข้อผิดพลาด'),'error');
+    }
+
+    function loadRegistrationConfig(){
+      google.script.run
+        .withSuccessHandler(function(data){
+          CONFIG = data || {};
+          AVAILABLE_ROOMS = (CONFIG.RoomLocations || []).slice();
+          renderRegistrationForm();
+        })
+        .withFailureHandler(serverError)
+        .getPublicConfig();
+    }
+
+    function renderRegistrationForm(){
+      var title = document.getElementById('dormTitle');
+      if(title){
+        title.textContent = (CONFIG.DormName || 'Flowly Dorm') + ' · ระบบลงทะเบียนผู้เช่าออนไลน์';
+      }
+
+      var strip = document.getElementById('statusStrip');
+      if(strip){
+        strip.style.display = 'grid';
+        strip.innerHTML =
+          '<div><small>หอพัก</small><b>' + esc(CONFIG.DormName || 'Flowly Dorm') + '</b></div>' +
+          '<div><small>ห้องที่เลือกลงทะเบียนได้</small><b>' + AVAILABLE_ROOMS.length + ' ห้อง</b></div>' +
+          '<div><small>ติดต่อ</small><b>' + esc(CONFIG.DormPhone || '-') + '</b></div>';
+      }
+
+      var html = '';
+      html += '<form id="registrationForm" autocomplete="on">';
+
+      html += '<section class="section">';
+      html += '<div class="section-title"><div class="section-no">1</div><div><h2>เลือกอาคารและห้อง</h2><p>เลือกได้ทั้งห้องว่างและห้องที่มีผู้เช่าอยู่แล้ว สำหรับลงทะเบียนผู้พักอาศัยในห้องนั้น</p></div></div>';
+      html += '<div class="grid three">';
+      html += '<div class="field"><label>อาคาร <span class="req">*</span></label><select id="regBuilding" onchange="refreshFloors()"></select></div>';
+      html += '<div class="field"><label>ชั้น <span class="req">*</span></label><select id="regFloor" onchange="refreshRooms()"></select></div>';
+      html += '<div class="field"><label>เลขห้อง <span class="req">*</span></label><select id="regRoomId" name="RoomId" onchange="refreshRoomNote()"></select></div>';
+      html += '</div><div id="roomNote" class="room-note"></div><div id="existingDataPanel" class="existing-data-panel"></div>';
+      html += '</section>';
+
+      html += '<section class="section">';
+      html += '<div class="section-title"><div class="section-no">2</div><div><h2>ข้อมูลผู้ลงทะเบียน</h2><p>ข้อมูลนี้ส่งให้เจ้าของหอตรวจสอบและยืนยันการลงทะเบียน</p></div></div>';
+      html += '<div class="grid">';
+      html += '<div class="field"><label>ชื่อ-นามสกุล <span class="req">*</span></label><input name="Name" type="text" maxlength="120" required></div>';
+      html += '<div class="field"><label>เบอร์โทรศัพท์ <span class="req">*</span></label><input id="regPhone" name="Phone" type="tel" inputmode="tel" maxlength="20" required></div>';
+      html += '<div class="field"><label>เลขบัตรประชาชน</label><input name="CitizenId" type="text" inputmode="numeric" maxlength="20"></div>';
+      html += '<div class="field"><label>วันเดือนปีเกิด</label><input name="BirthDate" type="date"></div>';
+      html += '<div class="field"><label>LINE ID</label><input name="LineId" type="text" maxlength="100"></div>';
+      html += '<div class="field"><label>วันที่ต้องการเข้าอยู่</label><input name="RequestedMoveIn" type="date" value="' + todayISO() + '"></div>';
+      html += '<div class="field full"><label>รูปผู้ลงทะเบียน</label>';
+      html += photoBox('profile','รูปผู้ลงทะเบียน','user');
+      html += '</div>';
+      html += '<div class="field full"><label>ที่อยู่ตามบัตร / ที่อยู่ติดต่อ</label><textarea name="Address" maxlength="500"></textarea></div>';
+      html += '</div>';
+      html += '</section>';
+
+      html += '<section class="section">';
+      html += '<div class="section-title"><div class="section-no">3</div><div><h2>ยานพาหนะ</h2><p>เลือกได้มากกว่า 1 ประเภท หากไม่มีรถไม่ต้องเลือก</p></div></div>';
+      html += '<div class="vehicle-choice">';
+      html += '<label class="vehicle-toggle"><input id="hasMotorcycle" type="checkbox" onchange="toggleVehicle(\'motorcycle\')"><span class="vicon">🏍️</span><span><b>มีรถจักรยานยนต์</b><small>กรอกทะเบียนและแนบรูปได้</small></span></label>';
+      html += '<label class="vehicle-toggle"><input id="hasCar" type="checkbox" onchange="toggleVehicle(\'car\')"><span class="vicon">🚗</span><span><b>มีรถยนต์</b><small>กรอกทะเบียนและแนบรูปได้</small></span></label>';
+      html += '</div>';
+      html += '<div id="motorcyclePanel" class="vehicle-panel">';
+      html += '<div class="grid"><div class="field"><label>ทะเบียนรถจักรยานยนต์ <span class="req">*</span></label><input id="motorcyclePlate" type="text" maxlength="80" placeholder="เช่น 1กก 1234 สมุทรปราการ"></div>';
+      html += '<div class="field"><label>รูปจักรยานยนต์</label>' + photoBox('motorcycle','รูปรถจักรยานยนต์','environment') + '</div></div></div>';
+      html += '<div id="carPanel" class="vehicle-panel">';
+      html += '<div class="grid"><div class="field"><label>ทะเบียนรถยนต์ <span class="req">*</span></label><input id="carPlate" type="text" maxlength="80" placeholder="เช่น กข 1234 กรุงเทพมหานคร"></div>';
+      html += '<div class="field"><label>รูปรถยนต์</label>' + photoBox('car','รูปรถยนต์','environment') + '</div></div></div>';
+      html += '</section>';
+
+      html += '<section class="section">';
+      html += '<div class="section-title"><div class="section-no">4</div><div><h2>หมายเหตุและยืนยันข้อมูล</h2><p>ตรวจสอบข้อมูลก่อนส่งคำขอ</p></div></div>';
+      html += '<div class="field"><label>หมายเหตุเพิ่มเติม</label><textarea name="Note" maxlength="500" placeholder="เช่น เวลาที่สะดวกเข้าดูห้อง หรือข้อมูลเพิ่มเติม"></textarea></div>';
+      html += '<label class="consent"><input id="regConsent" type="checkbox"><span>ข้าพเจ้ายืนยันว่าข้อมูลที่กรอกเป็นความจริง และยินยอมให้เจ้าของหอพักใช้ข้อมูลและรูปภาพที่แนบเพื่อพิจารณาการเข้าพักและบริหารการเช่าเท่าที่จำเป็น</span></label>';
+      html += '<div class="privacy-note"><span>🔒</span><span>รูปภาพจะถูกจัดเก็บใน Google Drive ของระบบ ไม่บันทึกเป็น Base64 ลงใน Google Sheet และเจ้าของหอจะดูรูปจากหน้าตรวจสอบคำขอเท่านั้น</span></div>';
+      html += '</section>';
+
+      html += '</form>';
+      html += '<div class="actions"><button type="button" class="btn light" onclick="resetRegistrationForm()">ล้างข้อมูล</button><button id="submitBtn" type="button" class="btn" onclick="submitRegistration()">ส่งข้อมูลลงทะเบียน</button></div>';
+
+      document.getElementById('registrationCard').innerHTML = html;
+      refreshBuildings();
+    }
+
+    function photoBox(key,label,capture){
+      return '<div class="photo-box">' +
+        '<div id="' + key + 'Preview" class="photo-preview' + (key === 'profile' ? ' profile' : '') + '">📷</div>' +
+        '<div class="photo-actions">' +
+          '<label class="upload-btn">📷 เลือก/ถ่ายภาพ<input id="' + key + 'File" type="file" accept="image/*" capture="' + capture + '" onchange="handleImage(\'' + key + '\',this)"></label>' +
+          '<button type="button" class="upload-btn" onclick="clearImage(\'' + key + '\')">🗑️ ลบรูป</button>' +
+          '<small>' + esc(label) + ' · ระบบจะย่อภาพอัตโนมัติเพื่อให้ส่งข้อมูลได้เร็วขึ้น</small>' +
+        '</div>' +
+      '</div>';
+    }
+
+    function todayISO(){
+      var d = new Date();
+      var y = d.getFullYear();
+      var m = String(d.getMonth()+1).padStart(2,'0');
+      var day = String(d.getDate()).padStart(2,'0');
+      return y + '-' + m + '-' + day;
+    }
+
+    function uniqueValues(rows,key,filterKey,filterValue){
+      var map = {};
+      var list = [];
+      rows.forEach(function(row){
+        if(filterKey && String(row[filterKey] || '') !== String(filterValue || '')){ return; }
+        var value = String(row[key] || '').trim();
+        if(value && !map[value]){ map[value] = true; list.push(value); }
+      });
+      return list.sort(function(a,b){ return a.localeCompare(b,'th',{numeric:true}); });
+    }
+
+    function refreshBuildings(){
+      var el = document.getElementById('regBuilding');
+      if(!el){ return; }
+      var values = uniqueValues(AVAILABLE_ROOMS,'Building');
+      el.innerHTML = values.length ? values.map(function(v){ return '<option value="' + esc(v) + '">' + esc(v) + '</option>'; }).join('') : '<option value="">ไม่มีข้อมูลห้อง</option>';
+      refreshFloors();
+    }
+
+    function refreshFloors(){
+      var building = document.getElementById('regBuilding');
+      var floor = document.getElementById('regFloor');
+      if(!building || !floor){ return; }
+      var values = uniqueValues(AVAILABLE_ROOMS,'Floor','Building',building.value);
+      floor.innerHTML = values.length ? values.map(function(v){ return '<option value="' + esc(v) + '">' + esc(v) + '</option>'; }).join('') : '<option value="">-</option>';
+      refreshRooms();
+    }
+
+    function refreshRooms(){
+      var building = document.getElementById('regBuilding');
+      var floor = document.getElementById('regFloor');
+      var room = document.getElementById('regRoomId');
+      if(!building || !floor || !room){ return; }
+      var rows = AVAILABLE_ROOMS.filter(function(r){
+        return String(r.Building || '') === String(building.value) && String(r.Floor || '') === String(floor.value);
+      });
+      rows.sort(function(a,b){ return String(a.RoomNo || '').localeCompare(String(b.RoomNo || ''),'th',{numeric:true}); });
+      room.innerHTML = rows.length ? rows.map(function(r){
+        var rent = Number(r.Rent || 0);
+        var occupancy = String(r.Available || 'TRUE') === 'TRUE' ? 'ว่าง' : 'มีผู้เช่า';
+        return '<option value="' + esc(r.RoomId) + '">' + esc(r.RoomNo || '-') + ' · ' + occupancy + (rent ? ' · ' + rent.toLocaleString('th-TH') + ' บาท/เดือน' : '') + '</option>';
+      }).join('') : '<option value="">ไม่มีข้อมูลห้อง</option>';
+      refreshRoomNote();
+    }
+
+    function refreshRoomNote(){
+      var roomId = document.getElementById('regRoomId') ? document.getElementById('regRoomId').value : '';
+      var row = AVAILABLE_ROOMS.find(function(r){ return String(r.RoomId) === String(roomId); });
+      var note = document.getElementById('roomNote');
+      if(!note){ return; }
+      resetEditableFieldsForRoom();
+      if(!row){
+        note.textContent = 'ไม่พบข้อมูลห้องที่เลือก';
+        renderExistingDataPanel({HasExistingData:false},false);
+        return;
+      }
+      var pieces = [];
+      var occupied = String(row.Available || 'TRUE') !== 'TRUE';
+      pieces.push(occupied ? 'สถานะ: มีผู้เช่าปัจจุบัน' : 'สถานะ: ห้องว่าง');
+      if(row.Type){ pieces.push('ประเภท ' + row.Type); }
+      if(Number(row.Rent || 0)){ pieces.push('ค่าเช่า ' + Number(row.Rent).toLocaleString('th-TH') + ' บาท/เดือน'); }
+      note.textContent = pieces.join(' · ');
+      checkRoomExistingData(roomId);
+    }
+
+    function resetEditState(){
+      EDIT_STATE = {source:'',id:'',verifyPhone:'',loaded:false};
+      IMAGE_EXISTING = {profile:false,motorcycle:false,car:false};
+      IMAGE_REMOVED = {profile:false,motorcycle:false,car:false};
+    }
+
+    function resetEditableFieldsForRoom(){
+      resetEditState();
+      IMAGE_DATA = {profile:'',motorcycle:'',car:''};
+      var form = document.getElementById('registrationForm');
+      if(!form){ return; }
+      var names = ['Name','Phone','CitizenId','BirthDate','LineId','RequestedMoveIn','Address','Note'];
+      names.forEach(function(name){
+        var field = form.elements.namedItem(name);
+        if(!field){ return; }
+        field.value = name === 'RequestedMoveIn' ? todayISO() : '';
+      });
+      var hasMotorcycle = document.getElementById('hasMotorcycle');
+      var hasCar = document.getElementById('hasCar');
+      if(hasMotorcycle){ hasMotorcycle.checked = false; }
+      if(hasCar){ hasCar.checked = false; }
+      var motorcyclePlate = document.getElementById('motorcyclePlate');
+      var carPlate = document.getElementById('carPlate');
+      if(motorcyclePlate){ motorcyclePlate.value = ''; }
+      if(carPlate){ carPlate.value = ''; }
+      var motorcyclePanel = document.getElementById('motorcyclePanel');
+      var carPanel = document.getElementById('carPanel');
+      if(motorcyclePanel){ motorcyclePanel.classList.remove('show'); }
+      if(carPanel){ carPanel.classList.remove('show'); }
+      showPreview('profile','');
+      showPreview('motorcycle','');
+      showPreview('car','');
+      var consent = document.getElementById('regConsent');
+      if(consent){ consent.checked = false; }
+      updateSubmitMode();
+    }
+
+    function checkRoomExistingData(roomId){
+      var panel = document.getElementById('existingDataPanel');
+      if(!panel){ return; }
+      if(!roomId){
+        renderExistingDataPanel({HasExistingData:false},false);
+        return;
+      }
+      var token = ++ROOM_STATE_TOKEN;
+      panel.className = 'existing-data-panel loading';
+      panel.innerHTML = '<div class="existing-data-head"><div class="existing-data-icon">⌛</div><div><b>กำลังตรวจข้อมูลเดิม</b><small>ระบบกำลังตรวจสอบว่าห้องนี้เคยมีข้อมูลลงทะเบียนหรือผู้เช่าปัจจุบันหรือไม่</small></div></div>';
+      google.script.run
+        .withSuccessHandler(function(result){
+          if(token !== ROOM_STATE_TOKEN){ return; }
+          renderExistingDataPanel(result || {},true);
+        })
+        .withFailureHandler(function(err){
+          if(token !== ROOM_STATE_TOKEN){ return; }
+          panel.className = 'existing-data-panel show';
+          panel.innerHTML = '<div class="existing-data-head"><div class="existing-data-icon">⚠️</div><div><b>ตรวจข้อมูลเดิมไม่สำเร็จ</b><small>' + esc(err && err.message ? err.message : String(err || 'เกิดข้อผิดพลาด')) + '</small></div></div>';
+        })
+        .getTenantRegistrationRoomState(roomId);
+    }
+
+    function renderExistingDataPanel(state,animate){
+      var panel = document.getElementById('existingDataPanel');
+      if(!panel){ return; }
+      if(state && state.HasExistingData){
+        panel.className = 'existing-data-panel show found';
+        var statusText = state.HasTenant ? 'พบข้อมูลผู้เช่าปัจจุบัน' : 'พบข้อมูลลงทะเบียนเดิม';
+        panel.innerHTML = '<div class="existing-data-head"><div class="existing-data-icon">🗂️</div><div><b>' + esc(statusText) + '</b><small>เพื่อป้องกันข้อมูลส่วนบุคคล กรุณากรอกเบอร์โทรศัพท์เดิมให้ตรงกับข้อมูลของห้องนี้ แล้วกด “ดึงข้อมูลเดิม”</small></div></div>' +
+          '<div class="existing-verify-row"><input id="existingVerifyPhone" type="tel" inputmode="tel" maxlength="20" placeholder="เบอร์โทรศัพท์เดิม"><button type="button" class="btn" onclick="loadExistingRoomData()">ดึงข้อมูลเดิม</button></div>';
+      }else{
+        panel.className = 'existing-data-panel show empty';
+        panel.innerHTML = '<div class="existing-data-head"><div class="existing-data-icon">✍️</div><div><b>ยังไม่มีข้อมูลเดิมของห้องนี้</b><small>กรอกข้อมูลผู้ลงทะเบียนใหม่ได้เลย แล้วกดส่งข้อมูลเมื่อกรอกครบ</small></div></div>';
+      }
+    }
+
+    function loadExistingRoomData(){
+      var roomId = document.getElementById('regRoomId') ? document.getElementById('regRoomId').value : '';
+      var verifyInput = document.getElementById('existingVerifyPhone');
+      var verifyPhone = verifyInput ? String(verifyInput.value || '').trim() : '';
+      if(!roomId){ toast('กรุณาเลือกห้องก่อน','error'); return; }
+      if(!verifyPhone){ toast('กรุณากรอกเบอร์โทรศัพท์เดิม','error'); if(verifyInput){ verifyInput.focus(); } return; }
+      var panel = document.getElementById('existingDataPanel');
+      if(panel){
+        panel.className = 'existing-data-panel loading';
+        panel.innerHTML = '<div class="existing-data-head"><div class="existing-data-icon">⌛</div><div><b>กำลังดึงข้อมูลเดิม</b><small>กำลังตรวจสอบเบอร์โทรศัพท์และโหลดข้อมูลของห้องนี้</small></div></div>';
+      }
+      google.script.run
+        .withSuccessHandler(function(result){
+          applyExistingRoomData(result || {},verifyPhone);
+        })
+        .withFailureHandler(function(err){
+          renderExistingDataPanel({HasExistingData:true,HasTenant:String((AVAILABLE_ROOMS.find(function(r){return String(r.RoomId)===String(roomId);}) || {}).Available || 'TRUE') !== 'TRUE'},false);
+          toast(err && err.message ? err.message : String(err || 'ดึงข้อมูลเดิมไม่สำเร็จ'),'error');
+        })
+        .getTenantRegistrationEditData(roomId,verifyPhone);
+    }
+
+    function setNamedValue(name,value){
+      var form = document.getElementById('registrationForm');
+      if(!form){ return; }
+      var field = form.elements.namedItem(name);
+      if(field){ field.value = value === null || value === undefined ? '' : String(value); }
+    }
+
+    function applyExistingRoomData(data,verifyPhone){
+      if(!data || !data.Found){ toast('ไม่พบข้อมูลเดิม','error'); return; }
+      EDIT_STATE = {
+        source:String(data.EditSource || ''),
+        id:String(data.EditId || ''),
+        verifyPhone:String(verifyPhone || ''),
+        loaded:true
+      };
+      setNamedValue('Name',data.Name || '');
+      setNamedValue('Phone',data.Phone || '');
+      setNamedValue('CitizenId',data.CitizenId || '');
+      setNamedValue('BirthDate',data.BirthDate || '');
+      setNamedValue('LineId',data.LineId || '');
+      setNamedValue('RequestedMoveIn',data.RequestedMoveIn || todayISO());
+      setNamedValue('Address',data.Address || '');
+      setNamedValue('Note',data.Note || '');
+
+      var hasMotorcycle = String(data.HasMotorcycle || '').toUpperCase() === 'TRUE';
+      var hasCar = String(data.HasCar || '').toUpperCase() === 'TRUE';
+      document.getElementById('hasMotorcycle').checked = hasMotorcycle;
+      document.getElementById('hasCar').checked = hasCar;
+      document.getElementById('motorcyclePlate').value = data.MotorcyclePlate || '';
+      document.getElementById('carPlate').value = data.CarPlate || '';
+      document.getElementById('motorcyclePanel').classList.toggle('show',hasMotorcycle);
+      document.getElementById('carPanel').classList.toggle('show',hasCar);
+
+      IMAGE_DATA = {
+        profile:data.ProfileImageData || '',
+        motorcycle:data.MotorcycleImageData || '',
+        car:data.CarImageData || ''
+      };
+      IMAGE_EXISTING = {
+        profile:String(data.HasProfileImage || '').toUpperCase() === 'TRUE',
+        motorcycle:String(data.HasMotorcycleImage || '').toUpperCase() === 'TRUE',
+        car:String(data.HasCarImage || '').toUpperCase() === 'TRUE'
+      };
+      IMAGE_REMOVED = {profile:false,motorcycle:false,car:false};
+      showPreview('profile',IMAGE_DATA.profile);
+      showPreview('motorcycle',IMAGE_DATA.motorcycle);
+      showPreview('car',IMAGE_DATA.car);
+
+      var panel = document.getElementById('existingDataPanel');
+      if(panel){
+        panel.className = 'existing-data-panel show empty';
+        panel.innerHTML = '<div class="existing-data-head"><div class="existing-data-icon">✅</div><div><b>ดึงข้อมูลเดิมมาแล้ว</b><small>แก้ไขข้อมูลในฟอร์มด้านล่างได้ทันที เมื่อบันทึก ระบบจะปรับข้อมูลเดิมแทนการสร้างรายการซ้ำ</small></div></div><span class="existing-mode-badge">✏️ โหมดแก้ไขข้อมูลเดิม</span>';
+      }
+      updateSubmitMode();
+      toast('ดึงข้อมูลเดิมเรียบร้อยแล้ว สามารถแก้ไขได้','success');
+    }
+
+    function updateSubmitMode(){
+      var btn = document.getElementById('submitBtn');
+      if(!btn){ return; }
+      if(btn.disabled){ return; }
+      btn.textContent = EDIT_STATE.loaded ? 'บันทึกการแก้ไข' : 'ส่งข้อมูลลงทะเบียน';
+    }
+
+    function toggleVehicle(type){
+      var isMotorcycle = type === 'motorcycle';
+      var check = document.getElementById(isMotorcycle ? 'hasMotorcycle' : 'hasCar');
+      var panel = document.getElementById(isMotorcycle ? 'motorcyclePanel' : 'carPanel');
+      if(panel){ panel.classList.toggle('show',!!(check && check.checked)); }
+      if(check && !check.checked){
+        if(isMotorcycle){ document.getElementById('motorcyclePlate').value = ''; clearImage('motorcycle'); }
+        else{ document.getElementById('carPlate').value = ''; clearImage('car'); }
+      }
+    }
+
+    function handleImage(key,input){
+      var file = input && input.files ? input.files[0] : null;
+      if(!file){ return; }
+      if(file.type.indexOf('image/') !== 0){ toast('กรุณาเลือกไฟล์รูปภาพเท่านั้น','error'); input.value=''; return; }
+      compressImage(file,1280,.78).then(function(dataUrl){
+        IMAGE_DATA[key] = dataUrl;
+        IMAGE_EXISTING[key] = false;
+        IMAGE_REMOVED[key] = false;
+        showPreview(key,dataUrl);
+      }).catch(function(){
+        toast('ไม่สามารถอ่านรูปภาพนี้ได้','error');
+        input.value='';
+      });
+    }
+
+    function compressImage(file,maxSide,quality){
+      return new Promise(function(resolve,reject){
+        var reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = function(){
+          var img = new Image();
+          img.onerror = reject;
+          img.onload = function(){
+            var width = img.naturalWidth || img.width;
+            var height = img.naturalHeight || img.height;
+            var scale = Math.min(1,maxSide / Math.max(width,height));
+            var canvas = document.createElement('canvas');
+            canvas.width = Math.max(1,Math.round(width * scale));
+            canvas.height = Math.max(1,Math.round(height * scale));
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(img,0,0,canvas.width,canvas.height);
+            resolve(canvas.toDataURL('image/jpeg',quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function showPreview(key,dataUrl){
+      var box = document.getElementById(key + 'Preview');
+      if(!box){ return; }
+      box.innerHTML = dataUrl ? '<img src="' + dataUrl + '" alt="ตัวอย่างรูป">' : '📷';
+    }
+
+    function clearImage(key){
+      if(EDIT_STATE.loaded && IMAGE_EXISTING[key]){ IMAGE_REMOVED[key] = true; }
+      IMAGE_DATA[key] = '';
+      var input = document.getElementById(key + 'File');
+      if(input){ input.value = ''; }
+      showPreview(key,'');
+    }
+
+    function collectForm(){
+      var form = document.getElementById('registrationForm');
+      var data = {};
+      if(form){
+        new FormData(form).forEach(function(value,key){ data[key] = value; });
+      }
+      var hasMotorcycle = !!(document.getElementById('hasMotorcycle') && document.getElementById('hasMotorcycle').checked);
+      var hasCar = !!(document.getElementById('hasCar') && document.getElementById('hasCar').checked);
+      data.HasMotorcycle = hasMotorcycle ? 'TRUE' : 'FALSE';
+      data.MotorcyclePlate = hasMotorcycle ? String(document.getElementById('motorcyclePlate').value || '').trim() : '';
+      data.HasCar = hasCar ? 'TRUE' : 'FALSE';
+      data.CarPlate = hasCar ? String(document.getElementById('carPlate').value || '').trim() : '';
+      data.ProfileImageData = IMAGE_EXISTING.profile ? '' : (IMAGE_DATA.profile || '');
+      data.MotorcycleImageData = hasMotorcycle && !IMAGE_EXISTING.motorcycle ? (IMAGE_DATA.motorcycle || '') : '';
+      data.CarImageData = hasCar && !IMAGE_EXISTING.car ? (IMAGE_DATA.car || '') : '';
+      data.EditSource = EDIT_STATE.loaded ? EDIT_STATE.source : '';
+      data.EditId = EDIT_STATE.loaded ? EDIT_STATE.id : '';
+      data.VerifyPhone = EDIT_STATE.loaded ? EDIT_STATE.verifyPhone : '';
+      data.ProfileImageRemove = IMAGE_REMOVED.profile ? 'TRUE' : 'FALSE';
+      data.MotorcycleImageRemove = IMAGE_REMOVED.motorcycle || !hasMotorcycle ? 'TRUE' : 'FALSE';
+      data.CarImageRemove = IMAGE_REMOVED.car || !hasCar ? 'TRUE' : 'FALSE';
+      return data;
+    }
+
+    function validate(data){
+      if(!data.RoomId){ return 'กรุณาเลือกห้องที่ต้องการเช่า'; }
+      if(!String(data.Name || '').trim()){ return 'กรุณากรอกชื่อ-นามสกุล'; }
+      if(!String(data.Phone || '').trim()){ return 'กรุณากรอกเบอร์โทรศัพท์'; }
+      if(data.HasMotorcycle === 'TRUE' && !data.MotorcyclePlate){ return 'กรุณากรอกทะเบียนรถจักรยานยนต์'; }
+      if(data.HasCar === 'TRUE' && !data.CarPlate){ return 'กรุณากรอกทะเบียนรถยนต์'; }
+      var consent = document.getElementById('regConsent');
+      if(!consent || !consent.checked){ return 'กรุณายืนยันความถูกต้องและการใช้ข้อมูล'; }
+      return '';
+    }
+
+    function setSubmitting(active){
+      var btn = document.getElementById('submitBtn');
+      if(!btn){ return; }
+      btn.disabled = !!active;
+      btn.textContent = active ? (EDIT_STATE.loaded ? 'กำลังบันทึกการแก้ไข...' : 'กำลังส่งข้อมูล...') : (EDIT_STATE.loaded ? 'บันทึกการแก้ไข' : 'ส่งข้อมูลลงทะเบียน');
+    }
+
+    function submitRegistration(){
+      var data = collectForm();
+      var error = validate(data);
+      if(error){ toast(error,'error'); return; }
+      setSubmitting(true);
+      google.script.run
+        .withSuccessHandler(function(result){
+          setSubmitting(false);
+          showSuccess(result || {});
+        })
+        .withFailureHandler(serverError)
+        .saveTenantRegistration(data);
+    }
+
+    function showSuccess(result){
+      var card = document.getElementById('registrationCard');
+      var isEdit = String(result.Mode || '') === 'edit';
+      var title = isEdit ? 'บันทึกการแก้ไขแล้ว' : 'ส่งคำขอลงทะเบียนแล้ว';
+      var description = isEdit ? 'ข้อมูลเดิมของห้องนี้ได้รับการปรับปรุงแล้ว โดยไม่สร้างผู้เช่าหรือคำขอซ้ำ' : 'เจ้าของหอพักจะตรวจสอบข้อมูล ห้องที่เลือก รูปผู้ลงทะเบียน และข้อมูลยานพาหนะก่อนยืนยันการลงทะเบียน';
+      card.innerHTML = '<div class="success-screen">' +
+        '<div class="success-icon">✓</div>' +
+        '<h2>' + esc(title) + '</h2>' +
+        '<p>' + esc(description) + '</p>' +
+        '<div class="ref-box"><small>เลขที่รายการ</small><b>' + esc(result.RegistrationId || '-') + '</b></div>' +
+        '<button type="button" class="btn" onclick="startNewRegistration()">เลือกอาคารและห้องอีกครั้ง</button>' +
+      '</div>';
+      window.scrollTo({top:0,behavior:'smooth'});
+      toast(isEdit ? 'บันทึกข้อมูลที่แก้ไขเรียบร้อยแล้ว' : 'ส่งข้อมูลเรียบร้อยแล้ว','success');
+    }
+
+    function startNewRegistration(){
+      IMAGE_DATA = {profile:'',motorcycle:'',car:''};
+      resetEditState();
+      loadRegistrationConfig();
+    }
+
+    function resetRegistrationForm(){
+      IMAGE_DATA = {profile:'',motorcycle:'',car:''};
+      resetEditState();
+      renderRegistrationForm();
+      window.scrollTo({top:0,behavior:'smooth'});
+      toast('ล้างข้อมูลในแบบฟอร์มแล้ว','info');
+    }
+  </script>
+</body>
+</html>
