@@ -529,6 +529,7 @@
           '<div><small>ติดต่อ</small><b>' + esc(CONFIG.DormPhone || '-') + '</b></div>';
       }
 
+      var carRate = carParkingRate();
       var html = '';
       html += '<form id="registrationForm" autocomplete="on">';
 
@@ -561,7 +562,7 @@
       html += '<div class="section-title"><div class="section-no">3</div><div><h2>ยานพาหนะ</h2><p>ค่าเริ่มต้นเป็น “ไม่มี” หากมีรถให้เลือก “มี” แล้วระบุจำนวนคันและทะเบียนรถ</p></div></div>';
       html += '<div class="vehicle-choice">';
       html += '<div class="vehicle-choice-card"><div class="vehicle-choice-head"><span class="vicon">🏍️</span><span><b>รถจักรยานยนต์</b><small>ค่าเริ่มต้น: ไม่มี</small></span></div><div class="vehicle-presence"><button id="motorcycleNoBtn" type="button" class="active no" onclick="setVehiclePresence(\'motorcycle\',false)">ไม่มี</button><button id="motorcycleYesBtn" type="button" onclick="setVehiclePresence(\'motorcycle\',true)">มี</button></div></div>';
-      html += '<div class="vehicle-choice-card"><div class="vehicle-choice-head"><span class="vicon">🚗</span><span><b>รถยนต์</b><small>ค่าจอด 400 บาท/คัน/เดือน</small></span></div><div class="vehicle-presence"><button id="carNoBtn" type="button" class="active no" onclick="setVehiclePresence(\'car\',false)">ไม่มี</button><button id="carYesBtn" type="button" onclick="setVehiclePresence(\'car\',true)">มี</button></div></div>';
+      html += '<div class="vehicle-choice-card"><div class="vehicle-choice-head"><span class="vicon">🚗</span><span><b>รถยนต์</b><small>ค่าจอด ' + formatMoneyNumber(carRate) + ' บาท/คัน/เดือน</small></span></div><div class="vehicle-presence"><button id="carNoBtn" type="button" class="active no" onclick="setVehiclePresence(\'car\',false)">ไม่มี</button><button id="carYesBtn" type="button" onclick="setVehiclePresence(\'car\',true)">มี</button></div></div>';
       html += '</div>';
       html += '<input id="hasMotorcycle" type="hidden" value="FALSE"><input id="hasCar" type="hidden" value="FALSE">';
       html += '<div id="motorcyclePanel" class="vehicle-panel">';
@@ -569,8 +570,8 @@
       html += '<div class="field"><label>ทะเบียนรถจักรยานยนต์ <span class="req">*</span></label><div id="motorcyclePlateList" class="vehicle-plate-list"></div></div>';
       html += '<div class="field" style="margin-top:12px"><label>รูปรถจักรยานยนต์</label>' + photoBox('motorcycle','รูปรถจักรยานยนต์ (ใช้เป็นรูปประกอบของรายการ)','environment') + '</div></div>';
       html += '<div id="carPanel" class="vehicle-panel">';
-      html += '<div class="vehicle-price-card"><span>ค่าจอดรถยนต์</span><b>400 บาท/คัน/เดือน</b></div>';
-      html += '<div class="vehicle-count-row"><div class="field count-field"><label>จำนวนรถยนต์ <span class="req">*</span></label><input id="carCount" type="number" min="1" max="20" step="1" value="1" oninput="renderVehiclePlateInputs(\'car\'); updateCarParkingTotal()"></div><div class="vehicle-total-card"><small>ค่าจอดรถยนต์รวม/เดือน</small><b id="carParkingTotal">400 บาท</b></div></div>';
+      html += '<div class="vehicle-price-card"><span>ค่าจอดรถยนต์</span><b>' + formatMoneyNumber(carRate) + ' บาท/คัน/เดือน</b></div>';
+      html += '<div class="vehicle-count-row"><div class="field count-field"><label>จำนวนรถยนต์ <span class="req">*</span></label><input id="carCount" type="number" min="1" max="20" step="1" value="1" oninput="renderVehiclePlateInputs(\'car\'); updateCarParkingTotal()"></div><div class="vehicle-total-card"><small>ค่าจอดรถยนต์รวม/เดือน</small><b id="carParkingTotal">' + formatMoneyNumber(carRate) + ' บาท</b></div></div>';
       html += '<div class="field"><label>ทะเบียนรถยนต์ <span class="req">*</span></label><div id="carPlateList" class="vehicle-plate-list"></div></div>';
       html += '<div class="field" style="margin-top:12px"><label>รูปรถยนต์</label>' + photoBox('car','รูปรถยนต์ (ใช้เป็นรูปประกอบของรายการ)','environment') + '</div></div>';
       html += '</section>';
@@ -606,6 +607,16 @@
       var m = String(d.getMonth()+1).padStart(2,'0');
       var day = String(d.getDate()).padStart(2,'0');
       return y + '-' + m + '-' + day;
+    }
+
+    function carParkingRate(){
+      var raw = Number(CONFIG && CONFIG.CarParkingRate !== undefined ? CONFIG.CarParkingRate : 400);
+      if(!isFinite(raw) || raw < 0){ raw = 400; }
+      return Math.round(raw * 100) / 100;
+    }
+
+    function formatMoneyNumber(value){
+      return Number(value || 0).toLocaleString('th-TH',{minimumFractionDigits:0,maximumFractionDigits:2});
     }
 
     function uniqueValues(rows,key,filterKey,filterValue){
@@ -914,9 +925,9 @@
       var hidden = document.getElementById('hasCar');
       var hasCar = hidden && hidden.value === 'TRUE';
       var count = hasCar ? vehicleCountValue('car') : 0;
-      var total = count * 400;
+      var total = Math.round(count * carParkingRate() * 100) / 100;
       var box = document.getElementById('carParkingTotal');
-      if(box){ box.textContent = total.toLocaleString('th-TH') + ' บาท'; }
+      if(box){ box.textContent = formatMoneyNumber(total) + ' บาท'; }
       return total;
     }
 
@@ -989,7 +1000,7 @@
       data.HasCar = hasCar ? 'TRUE' : 'FALSE';
       data.CarCount = hasCar ? vehicleCountValue('car') : 0;
       data.CarPlate = hasCar ? carPlates.join(' | ') : '';
-      data.CarParkingRate = 400;
+      data.CarParkingRate = carParkingRate();
       data.CarParkingFee = hasCar ? updateCarParkingTotal() : 0;
       data.Phone = String(data.Phone || '').trim() || '9999';
       data.ProfileImageData = IMAGE_EXISTING.profile ? '' : (IMAGE_DATA.profile || '');
