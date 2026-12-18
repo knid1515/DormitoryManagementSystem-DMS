@@ -169,16 +169,28 @@
     .upload-btn input{display:none}
     .photo-actions small{color:var(--muted);font-size:11px;line-height:1.5}
     .vehicle-choice{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
-    .vehicle-toggle{
-      display:flex;align-items:center;gap:12px;border:1px solid #d4ddeb;border-radius:17px;
-      padding:14px;background:#fff;cursor:pointer;min-height:62px;
-    }
-    .vehicle-toggle input{width:20px;height:20px;accent-color:var(--primary);flex:0 0 auto}
-    .vehicle-toggle .vicon{font-size:28px;line-height:1}
-    .vehicle-toggle b{display:block;font-size:14px}
-    .vehicle-toggle small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+    .vehicle-choice-card{border:1px solid #d4ddeb;border-radius:18px;padding:14px;background:#fff}
+    .vehicle-choice-head{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+    .vehicle-choice-head .vicon{font-size:28px;line-height:1}
+    .vehicle-choice-head b{display:block;font-size:14px}
+    .vehicle-choice-head small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+    .vehicle-presence{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+    .vehicle-presence button{min-height:40px;border:1px solid #d4ddeb;border-radius:12px;background:#f8fafc;color:#475467;font-weight:900;cursor:pointer}
+    .vehicle-presence button.active.no{background:#eef2f6;color:#344054;border-color:#cdd5df}
+    .vehicle-presence button.active.yes{background:#e8f8f1;color:#0f6d4d;border-color:#a9dec8}
     .vehicle-panel{display:none;margin-top:12px;padding:15px;border-radius:18px;background:#f8faff;border:1px solid #e1e8f2}
     .vehicle-panel.show{display:block}
+    .vehicle-count-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end;margin-bottom:12px}
+    .vehicle-count-row .count-field input{font-size:18px;font-weight:900;text-align:center}
+    .vehicle-plate-list{display:grid;gap:10px}
+    .vehicle-plate-item{display:grid;grid-template-columns:42px minmax(0,1fr);gap:9px;align-items:center}
+    .vehicle-plate-no{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#eaf0f8;color:#36506f;font-weight:900}
+    .vehicle-price-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin-bottom:12px;border-radius:15px;background:#fff5e8;border:1px solid #ffd7a3}
+    .vehicle-price-card span{font-size:12px;color:#7a4a0b}
+    .vehicle-price-card b{font-size:18px;color:#a35a00;white-space:nowrap}
+    .vehicle-total-card{padding:11px 13px;border-radius:14px;background:#edf7ff;border:1px solid #c8e5ff;text-align:right}
+    .vehicle-total-card small{display:block;color:#5d7288;font-size:11px}
+    .vehicle-total-card b{display:block;color:#0b5ea8;font-size:17px;margin-top:2px}
     .consent{
       display:flex;align-items:flex-start;gap:10px;padding:14px;border-radius:16px;background:#f8fafc;border:1px solid #e4e9f1;
     }
@@ -238,6 +250,7 @@
       .field.full{grid-column:auto}
       .photo-box{grid-template-columns:112px 1fr}
       .vehicle-choice{grid-template-columns:1fr}
+      .vehicle-count-row{grid-template-columns:1fr}
       .existing-verify-row{grid-template-columns:1fr}
       .actions{padding:16px;position:sticky;bottom:0;z-index:20;border-top:1px solid #e7ebf1}
       .actions .btn{flex:1}
@@ -532,7 +545,7 @@
       html += '<div class="section-title"><div class="section-no">2</div><div><h2>ข้อมูลผู้ลงทะเบียน</h2><p>ข้อมูลนี้ส่งให้เจ้าของหอตรวจสอบและยืนยันการลงทะเบียน</p></div></div>';
       html += '<div class="grid">';
       html += '<div class="field"><label>ชื่อ-นามสกุล <span class="req">*</span></label><input name="Name" type="text" maxlength="120" required></div>';
-      html += '<div class="field"><label>เบอร์โทรศัพท์ <span class="req">*</span></label><input id="regPhone" name="Phone" type="tel" inputmode="tel" maxlength="20" required></div>';
+      html += '<div class="field"><label>เบอร์โทรศัพท์</label><input id="regPhone" name="Phone" type="tel" inputmode="tel" maxlength="20" placeholder="ถ้าไม่มีเบอร์ ระบบจะใช้ 9999"><small>ถ้าไม่มีเบอร์โทรศัพท์ ให้เว้นว่าง ระบบจะบันทึกเป็น 9999 อัตโนมัติ</small></div>';
       html += '<div class="field"><label>เลขบัตรประชาชน</label><input name="CitizenId" type="text" inputmode="numeric" maxlength="20"></div>';
       html += '<div class="field"><label>วันเดือนปีเกิด</label><input name="BirthDate" type="date"></div>';
       html += '<div class="field"><label>LINE ID</label><input name="LineId" type="text" maxlength="100"></div>';
@@ -545,17 +558,21 @@
       html += '</section>';
 
       html += '<section class="section">';
-      html += '<div class="section-title"><div class="section-no">3</div><div><h2>ยานพาหนะ</h2><p>เลือกได้มากกว่า 1 ประเภท หากไม่มีรถไม่ต้องเลือก</p></div></div>';
+      html += '<div class="section-title"><div class="section-no">3</div><div><h2>ยานพาหนะ</h2><p>ค่าเริ่มต้นเป็น “ไม่มี” หากมีรถให้เลือก “มี” แล้วระบุจำนวนคันและทะเบียนรถ</p></div></div>';
       html += '<div class="vehicle-choice">';
-      html += '<label class="vehicle-toggle"><input id="hasMotorcycle" type="checkbox" onchange="toggleVehicle(\'motorcycle\')"><span class="vicon">🏍️</span><span><b>มีรถจักรยานยนต์</b><small>กรอกทะเบียนและแนบรูปได้</small></span></label>';
-      html += '<label class="vehicle-toggle"><input id="hasCar" type="checkbox" onchange="toggleVehicle(\'car\')"><span class="vicon">🚗</span><span><b>มีรถยนต์</b><small>กรอกทะเบียนและแนบรูปได้</small></span></label>';
+      html += '<div class="vehicle-choice-card"><div class="vehicle-choice-head"><span class="vicon">🏍️</span><span><b>รถจักรยานยนต์</b><small>ค่าเริ่มต้น: ไม่มี</small></span></div><div class="vehicle-presence"><button id="motorcycleNoBtn" type="button" class="active no" onclick="setVehiclePresence(\'motorcycle\',false)">ไม่มี</button><button id="motorcycleYesBtn" type="button" onclick="setVehiclePresence(\'motorcycle\',true)">มี</button></div></div>';
+      html += '<div class="vehicle-choice-card"><div class="vehicle-choice-head"><span class="vicon">🚗</span><span><b>รถยนต์</b><small>ค่าจอด 400 บาท/คัน/เดือน</small></span></div><div class="vehicle-presence"><button id="carNoBtn" type="button" class="active no" onclick="setVehiclePresence(\'car\',false)">ไม่มี</button><button id="carYesBtn" type="button" onclick="setVehiclePresence(\'car\',true)">มี</button></div></div>';
       html += '</div>';
+      html += '<input id="hasMotorcycle" type="hidden" value="FALSE"><input id="hasCar" type="hidden" value="FALSE">';
       html += '<div id="motorcyclePanel" class="vehicle-panel">';
-      html += '<div class="grid"><div class="field"><label>ทะเบียนรถจักรยานยนต์ <span class="req">*</span></label><input id="motorcyclePlate" type="text" maxlength="80" placeholder="เช่น 1กก 1234 สมุทรปราการ"></div>';
-      html += '<div class="field"><label>รูปจักรยานยนต์</label>' + photoBox('motorcycle','รูปรถจักรยานยนต์','environment') + '</div></div></div>';
+      html += '<div class="vehicle-count-row"><div class="field count-field"><label>จำนวนรถจักรยานยนต์ <span class="req">*</span></label><input id="motorcycleCount" type="number" min="1" max="20" step="1" value="1" oninput="renderVehiclePlateInputs(\'motorcycle\')"></div><div class="vehicle-total-card"><small>จำนวนที่ลงทะเบียน</small><b id="motorcycleCountText">1 คัน</b></div></div>';
+      html += '<div class="field"><label>ทะเบียนรถจักรยานยนต์ <span class="req">*</span></label><div id="motorcyclePlateList" class="vehicle-plate-list"></div></div>';
+      html += '<div class="field" style="margin-top:12px"><label>รูปรถจักรยานยนต์</label>' + photoBox('motorcycle','รูปรถจักรยานยนต์ (ใช้เป็นรูปประกอบของรายการ)','environment') + '</div></div>';
       html += '<div id="carPanel" class="vehicle-panel">';
-      html += '<div class="grid"><div class="field"><label>ทะเบียนรถยนต์ <span class="req">*</span></label><input id="carPlate" type="text" maxlength="80" placeholder="เช่น กข 1234 กรุงเทพมหานคร"></div>';
-      html += '<div class="field"><label>รูปรถยนต์</label>' + photoBox('car','รูปรถยนต์','environment') + '</div></div></div>';
+      html += '<div class="vehicle-price-card"><span>ค่าจอดรถยนต์</span><b>400 บาท/คัน/เดือน</b></div>';
+      html += '<div class="vehicle-count-row"><div class="field count-field"><label>จำนวนรถยนต์ <span class="req">*</span></label><input id="carCount" type="number" min="1" max="20" step="1" value="1" oninput="renderVehiclePlateInputs(\'car\'); updateCarParkingTotal()"></div><div class="vehicle-total-card"><small>ค่าจอดรถยนต์รวม/เดือน</small><b id="carParkingTotal">400 บาท</b></div></div>';
+      html += '<div class="field"><label>ทะเบียนรถยนต์ <span class="req">*</span></label><div id="carPlateList" class="vehicle-plate-list"></div></div>';
+      html += '<div class="field" style="margin-top:12px"><label>รูปรถยนต์</label>' + photoBox('car','รูปรถยนต์ (ใช้เป็นรูปประกอบของรายการ)','environment') + '</div></div>';
       html += '</section>';
 
       html += '<section class="section">';
@@ -673,18 +690,15 @@
         if(!field){ return; }
         field.value = name === 'RequestedMoveIn' ? todayISO() : '';
       });
-      var hasMotorcycle = document.getElementById('hasMotorcycle');
-      var hasCar = document.getElementById('hasCar');
-      if(hasMotorcycle){ hasMotorcycle.checked = false; }
-      if(hasCar){ hasCar.checked = false; }
-      var motorcyclePlate = document.getElementById('motorcyclePlate');
-      var carPlate = document.getElementById('carPlate');
-      if(motorcyclePlate){ motorcyclePlate.value = ''; }
-      if(carPlate){ carPlate.value = ''; }
-      var motorcyclePanel = document.getElementById('motorcyclePanel');
-      var carPanel = document.getElementById('carPanel');
-      if(motorcyclePanel){ motorcyclePanel.classList.remove('show'); }
-      if(carPanel){ carPanel.classList.remove('show'); }
+      setVehiclePresence('motorcycle',false,true);
+      setVehiclePresence('car',false,true);
+      var motorcycleCount = document.getElementById('motorcycleCount');
+      var carCount = document.getElementById('carCount');
+      if(motorcycleCount){ motorcycleCount.value = '1'; }
+      if(carCount){ carCount.value = '1'; }
+      renderVehiclePlateInputs('motorcycle',[]);
+      renderVehiclePlateInputs('car',[]);
+      updateCarParkingTotal();
       showPreview('profile','');
       showPreview('motorcycle','');
       showPreview('car','');
@@ -722,8 +736,8 @@
       if(state && state.HasExistingData){
         panel.className = 'existing-data-panel show found';
         var statusText = state.HasTenant ? 'พบข้อมูลผู้เช่าปัจจุบัน' : 'พบข้อมูลลงทะเบียนเดิม';
-        panel.innerHTML = '<div class="existing-data-head"><div class="existing-data-icon">🗂️</div><div><b>' + esc(statusText) + '</b><small>เพื่อป้องกันข้อมูลส่วนบุคคล กรุณากรอกเบอร์โทรศัพท์เดิมให้ตรงกับข้อมูลของห้องนี้ แล้วกด “ดึงข้อมูลเดิม”</small></div></div>' +
-          '<div class="existing-verify-row"><input id="existingVerifyPhone" type="tel" inputmode="tel" maxlength="20" placeholder="เบอร์โทรศัพท์เดิม"><button type="button" class="btn" onclick="loadExistingRoomData()">ดึงข้อมูลเดิม</button></div>';
+        panel.innerHTML = '<div class="existing-data-head"><div class="existing-data-icon">🗂️</div><div><b>' + esc(statusText) + '</b><small>เพื่อป้องกันข้อมูลส่วนบุคคล กรุณากรอกเบอร์โทรศัพท์เดิมให้ตรงกับข้อมูลของห้องนี้ หากไม่มีเบอร์เดิมให้ใช้ 9999 แล้วกด “ดึงข้อมูลเดิม”</small></div></div>' +
+          '<div class="existing-verify-row"><input id="existingVerifyPhone" type="tel" inputmode="tel" maxlength="20" placeholder="เบอร์โทรศัพท์เดิม หรือ 9999 หากไม่มีเบอร์"><button type="button" class="btn" onclick="loadExistingRoomData()">ดึงข้อมูลเดิม</button></div>';
       }else{
         panel.className = 'existing-data-panel show empty';
         panel.innerHTML = '<div class="existing-data-head"><div class="existing-data-icon">✍️</div><div><b>ยังไม่มีข้อมูลเดิมของห้องนี้</b><small>กรอกข้อมูลผู้ลงทะเบียนใหม่ได้เลย แล้วกดส่งข้อมูลเมื่อกรอกครบ</small></div></div>';
@@ -735,7 +749,10 @@
       var verifyInput = document.getElementById('existingVerifyPhone');
       var verifyPhone = verifyInput ? String(verifyInput.value || '').trim() : '';
       if(!roomId){ toast('กรุณาเลือกห้องก่อน','error'); return; }
-      if(!verifyPhone){ toast('กรุณากรอกเบอร์โทรศัพท์เดิม','error'); if(verifyInput){ verifyInput.focus(); } return; }
+      if(!verifyPhone){
+        verifyPhone = '9999';
+        if(verifyInput){ verifyInput.value = '9999'; }
+      }
       var panel = document.getElementById('existingDataPanel');
       if(panel){
         panel.className = 'existing-data-panel loading';
@@ -768,7 +785,7 @@
         loaded:true
       };
       setNamedValue('Name',data.Name || '');
-      setNamedValue('Phone',data.Phone || '');
+      setNamedValue('Phone',data.Phone || '9999');
       setNamedValue('CitizenId',data.CitizenId || '');
       setNamedValue('BirthDate',data.BirthDate || '');
       setNamedValue('LineId',data.LineId || '');
@@ -778,12 +795,17 @@
 
       var hasMotorcycle = String(data.HasMotorcycle || '').toUpperCase() === 'TRUE';
       var hasCar = String(data.HasCar || '').toUpperCase() === 'TRUE';
-      document.getElementById('hasMotorcycle').checked = hasMotorcycle;
-      document.getElementById('hasCar').checked = hasCar;
-      document.getElementById('motorcyclePlate').value = data.MotorcyclePlate || '';
-      document.getElementById('carPlate').value = data.CarPlate || '';
-      document.getElementById('motorcyclePanel').classList.toggle('show',hasMotorcycle);
-      document.getElementById('carPanel').classList.toggle('show',hasCar);
+      var motorcyclePlates = vehiclePlateArrayFromText(data.MotorcyclePlate || '');
+      var carPlates = vehiclePlateArrayFromText(data.CarPlate || '');
+      var motorcycleCount = Math.max(1,parseInt(data.MotorcycleCount || motorcyclePlates.length || 1,10) || 1);
+      var carCount = Math.max(1,parseInt(data.CarCount || carPlates.length || 1,10) || 1);
+      setVehiclePresence('motorcycle',hasMotorcycle,true);
+      setVehiclePresence('car',hasCar,true);
+      document.getElementById('motorcycleCount').value = motorcycleCount;
+      document.getElementById('carCount').value = carCount;
+      renderVehiclePlateInputs('motorcycle',motorcyclePlates);
+      renderVehiclePlateInputs('car',carPlates);
+      updateCarParkingTotal();
 
       IMAGE_DATA = {
         profile:data.ProfileImageData || '',
@@ -816,15 +838,86 @@
       btn.textContent = EDIT_STATE.loaded ? 'บันทึกการแก้ไข' : 'ส่งข้อมูลลงทะเบียน';
     }
 
-    function toggleVehicle(type){
+    function vehiclePlateArrayFromText(value){
+      var text = String(value || '').trim();
+      if(!text){ return []; }
+      return text.split(/\s*\|\s*|\r?\n+/).map(function(item){ return String(item || '').trim(); }).filter(function(item){ return !!item; });
+    }
+
+    function vehicleCountValue(type){
+      var input = document.getElementById(type === 'motorcycle' ? 'motorcycleCount' : 'carCount');
+      var count = parseInt(input ? input.value : '1',10);
+      if(!isFinite(count) || count < 1){ count = 1; }
+      if(count > 20){ count = 20; }
+      if(input){ input.value = String(count); }
+      return count;
+    }
+
+    function setVehiclePresence(type,present,silent){
       var isMotorcycle = type === 'motorcycle';
-      var check = document.getElementById(isMotorcycle ? 'hasMotorcycle' : 'hasCar');
+      var hidden = document.getElementById(isMotorcycle ? 'hasMotorcycle' : 'hasCar');
+      var noBtn = document.getElementById(isMotorcycle ? 'motorcycleNoBtn' : 'carNoBtn');
+      var yesBtn = document.getElementById(isMotorcycle ? 'motorcycleYesBtn' : 'carYesBtn');
       var panel = document.getElementById(isMotorcycle ? 'motorcyclePanel' : 'carPanel');
-      if(panel){ panel.classList.toggle('show',!!(check && check.checked)); }
-      if(check && !check.checked){
-        if(isMotorcycle){ document.getElementById('motorcyclePlate').value = ''; clearImage('motorcycle'); }
-        else{ document.getElementById('carPlate').value = ''; clearImage('car'); }
+      if(hidden){ hidden.value = present ? 'TRUE' : 'FALSE'; }
+      if(noBtn){ noBtn.className = present ? '' : 'active no'; }
+      if(yesBtn){ yesBtn.className = present ? 'active yes' : ''; }
+      if(panel){ panel.classList.toggle('show',!!present); }
+      if(present){
+        renderVehiclePlateInputs(type);
+        if(type === 'car'){ updateCarParkingTotal(); }
+        return;
       }
+      if(!silent){
+        if(isMotorcycle){ clearImage('motorcycle'); }
+        else{ clearImage('car'); }
+      }
+      var list = document.getElementById(isMotorcycle ? 'motorcyclePlateList' : 'carPlateList');
+      if(list){ list.innerHTML = ''; }
+      if(type === 'car'){ updateCarParkingTotal(); }
+    }
+
+    function renderVehiclePlateInputs(type,values){
+      var isMotorcycle = type === 'motorcycle';
+      var hidden = document.getElementById(isMotorcycle ? 'hasMotorcycle' : 'hasCar');
+      if(!hidden || hidden.value !== 'TRUE'){ return; }
+      var count = vehicleCountValue(type);
+      var container = document.getElementById(isMotorcycle ? 'motorcyclePlateList' : 'carPlateList');
+      if(!container){ return; }
+      var existing = Array.isArray(values) ? values.slice() : [];
+      if(!existing.length){
+        var currentInputs = container.querySelectorAll('input[data-vehicle-plate]');
+        for(var c=0;c<currentInputs.length;c++){ existing.push(currentInputs[c].value || ''); }
+      }
+      var html = '';
+      for(var i=0;i<count;i++){
+        var placeholder = isMotorcycle ? 'เช่น 1กก 1234 สมุทรปราการ' : 'เช่น กข 1234 กรุงเทพมหานคร';
+        html += '<div class="vehicle-plate-item"><span class="vehicle-plate-no">' + (i+1) + '</span><input type="text" maxlength="80" data-vehicle-plate="' + esc(type) + '" value="' + esc(existing[i] || '') + '" placeholder="' + esc(placeholder) + '"></div>';
+      }
+      container.innerHTML = html;
+      var countText = document.getElementById(isMotorcycle ? 'motorcycleCountText' : 'carCountText');
+      if(countText){ countText.textContent = count + ' คัน'; }
+      if(type === 'car'){ updateCarParkingTotal(); }
+    }
+
+    function vehiclePlateValues(type){
+      var isMotorcycle = type === 'motorcycle';
+      var container = document.getElementById(isMotorcycle ? 'motorcyclePlateList' : 'carPlateList');
+      if(!container){ return []; }
+      var inputs = container.querySelectorAll('input[data-vehicle-plate]');
+      var values = [];
+      for(var i=0;i<inputs.length;i++){ values.push(String(inputs[i].value || '').trim()); }
+      return values;
+    }
+
+    function updateCarParkingTotal(){
+      var hidden = document.getElementById('hasCar');
+      var hasCar = hidden && hidden.value === 'TRUE';
+      var count = hasCar ? vehicleCountValue('car') : 0;
+      var total = count * 400;
+      var box = document.getElementById('carParkingTotal');
+      if(box){ box.textContent = total.toLocaleString('th-TH') + ' บาท'; }
+      return total;
     }
 
     function handleImage(key,input){
@@ -886,12 +979,19 @@
       if(form){
         new FormData(form).forEach(function(value,key){ data[key] = value; });
       }
-      var hasMotorcycle = !!(document.getElementById('hasMotorcycle') && document.getElementById('hasMotorcycle').checked);
-      var hasCar = !!(document.getElementById('hasCar') && document.getElementById('hasCar').checked);
+      var hasMotorcycle = !!(document.getElementById('hasMotorcycle') && document.getElementById('hasMotorcycle').value === 'TRUE');
+      var hasCar = !!(document.getElementById('hasCar') && document.getElementById('hasCar').value === 'TRUE');
+      var motorcyclePlates = hasMotorcycle ? vehiclePlateValues('motorcycle') : [];
+      var carPlates = hasCar ? vehiclePlateValues('car') : [];
       data.HasMotorcycle = hasMotorcycle ? 'TRUE' : 'FALSE';
-      data.MotorcyclePlate = hasMotorcycle ? String(document.getElementById('motorcyclePlate').value || '').trim() : '';
+      data.MotorcycleCount = hasMotorcycle ? vehicleCountValue('motorcycle') : 0;
+      data.MotorcyclePlate = hasMotorcycle ? motorcyclePlates.join(' | ') : '';
       data.HasCar = hasCar ? 'TRUE' : 'FALSE';
-      data.CarPlate = hasCar ? String(document.getElementById('carPlate').value || '').trim() : '';
+      data.CarCount = hasCar ? vehicleCountValue('car') : 0;
+      data.CarPlate = hasCar ? carPlates.join(' | ') : '';
+      data.CarParkingRate = 400;
+      data.CarParkingFee = hasCar ? updateCarParkingTotal() : 0;
+      data.Phone = String(data.Phone || '').trim() || '9999';
       data.ProfileImageData = IMAGE_EXISTING.profile ? '' : (IMAGE_DATA.profile || '');
       data.MotorcycleImageData = hasMotorcycle && !IMAGE_EXISTING.motorcycle ? (IMAGE_DATA.motorcycle || '') : '';
       data.CarImageData = hasCar && !IMAGE_EXISTING.car ? (IMAGE_DATA.car || '') : '';
@@ -907,9 +1007,14 @@
     function validate(data){
       if(!data.RoomId){ return 'กรุณาเลือกห้องที่ต้องการเช่า'; }
       if(!String(data.Name || '').trim()){ return 'กรุณากรอกชื่อ-นามสกุล'; }
-      if(!String(data.Phone || '').trim()){ return 'กรุณากรอกเบอร์โทรศัพท์'; }
-      if(data.HasMotorcycle === 'TRUE' && !data.MotorcyclePlate){ return 'กรุณากรอกทะเบียนรถจักรยานยนต์'; }
-      if(data.HasCar === 'TRUE' && !data.CarPlate){ return 'กรุณากรอกทะเบียนรถยนต์'; }
+      if(data.HasMotorcycle === 'TRUE'){
+        var motorcyclePlates = vehiclePlateValues('motorcycle');
+        if(motorcyclePlates.length !== Number(data.MotorcycleCount || 0) || motorcyclePlates.some(function(v){ return !v; })){ return 'กรุณากรอกทะเบียนรถจักรยานยนต์ให้ครบทุกคัน'; }
+      }
+      if(data.HasCar === 'TRUE'){
+        var carPlates = vehiclePlateValues('car');
+        if(carPlates.length !== Number(data.CarCount || 0) || carPlates.some(function(v){ return !v; })){ return 'กรุณากรอกทะเบียนรถยนต์ให้ครบทุกคัน'; }
+      }
       var consent = document.getElementById('regConsent');
       if(!consent || !consent.checked){ return 'กรุณายืนยันความถูกต้องและการใช้ข้อมูล'; }
       return '';
